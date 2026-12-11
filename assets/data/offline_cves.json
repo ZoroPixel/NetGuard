@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "description": "Tiny offline fallback for unmistakable service/version matches; not a vulnerability database replacement.",
+  "entries": [
+    {
+      "product": "vsftpd",
+      "version": "2.3.4",
+      "id": "CVE-2011-2523",
+      "severity": "CRITICAL",
+      "summaryEn": "vsftpd 2.3.4 contains a well-known backdoor triggered during FTP login.",
+      "summaryAr": "يحتوي vsftpd 2.3.4 على باب خلفي معروف يمكن تفعيله أثناء تسجيل الدخول عبر FTP.",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2011-2523"
+    },
+    {
+      "product": "apache",
+      "version": "2.4.49",
+      "id": "CVE-2021-41773",
+      "severity": "CRITICAL",
+      "summaryEn": "Apache HTTP Server 2.4.49 is affected by path traversal and possible source disclosure.",
+      "summaryAr": "يتأثر خادم Apache 2.4.49 بثغرة اجتياز مسارات قد تكشف ملفات ومصدر الصفحات.",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-41773"
+    },
+    {
+      "product": "apache",
+      "version": "2.4.50",
+      "id": "CVE-2021-42013",
+      "severity": "CRITICAL",
+      "summaryEn": "Apache HTTP Server 2.4.50 has an incomplete fix for path traversal.",
+      "summaryAr": "يحتوي Apache 2.4.50 على إصلاح غير كامل لثغرة اجتياز المسارات.",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-42013"
+    },
+    {
+      "product": "proftpd",
+      "version": "1.3.5",
+      "id": "CVE-2015-3306",
+      "severity": "HIGH",
+      "summaryEn": "ProFTPD mod_copy can allow unauthenticated file copy operations.",
+      "summaryAr": "قد تسمح وحدة mod_copy في ProFTPD بعمليات نسخ ملفات دون مصادقة.",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2015-3306"
+    },
+    {
+      "product": "dnsmasq",
+      "version": "2.77",
+      "id": "CVE-2017-14491",
+      "severity": "CRITICAL",
+      "summaryEn": "dnsmasq before 2.78 has a DNS heap overflow that can permit remote code execution.",
+      "summaryAr": "تحتوي الإصدارات الأقدم من dnsmasq 2.78 على تجاوز سعة ذاكرة عبر DNS قد يسمح بتنفيذ تعليمات عن بُعد.",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2017-14491"
+    }
+  ]
+}

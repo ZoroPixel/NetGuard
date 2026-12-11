@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "algorithm": "SHA-256",
+  "hashInput": "Full DER-encoded X.509 certificate (hexadecimal uppercase), compared across the validated chain",
+  "pinScope": "Any certificate in the validated TLS chain (stable public root pins, with optional leaf pins)",
+  "warning": "A pin mismatch is a hint, not proof of interception. Public roots can change; TLS validation failures are reported separately.",
+  "domains": [
+    {
+      "host": "cloudflare.com",
+      "port": 443,
+      "rootPins": [
+        "D947432ABDE7B7FA90FC2E6B59101B1280E0E1C7E4E40FA3C6887FFF57A7F4CF",
+        "CB3CCBB76031E5E0138F8DD39A23F9DE47FFC35E43C1144CEA27D46A5AB1CB5F",
+        "96BCEC06264976F37460779ACF28C5A7CFE8A3C0AAE11A8FFCEE05C0BDDF08C6"
+      ],
+      "leafPins": []
+    },
+    {
+      "host": "www.google.com",
+      "port": 443,
+      "rootPins": [
+        "D947432ABDE7B7FA90FC2E6B59101B1280E0E1C7E4E40FA3C6887FFF57A7F4CF"
+      ],
+      "leafPins": []
+    },
+    {
+      "host": "example.com",
+      "port": 443,
+      "rootPins": [
+        "CB3CCBB76031E5E0138F8DD39A23F9DE47FFC35E43C1144CEA27D46A5AB1CB5F",
+        "8ECDE6884F3D87B1125BA31AC3FCB13D7016DE7F57CC904FE1CB97C6AE98196E",
+        "96BCEC06264976F37460779ACF28C5A7CFE8A3C0AAE11A8FFCEE05C0BDDF08C6"
+      ],
+      "leafPins": []
+    }
+  ]
+}
