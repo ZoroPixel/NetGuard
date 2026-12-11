@@ -1,0 +1,70 @@
+# NetGuard starter DNS blocklist (offline, intentionally compact)
+# Exact domains and all of their subdomains are blocked. Allowlist rules win.
+# Reserved .test names provide harmless verification fixtures for each category.
+
+# Malware/phishing verification fixtures (reserved by RFC 2606; not real threats)
+malware.test
+phishing.test
+
+# Advertising networks
+doubleclick.net
+googlesyndication.com
+googleadservices.com
+adservice.google.com
+ad.doubleclick.net
+ads.yahoo.com
+advertising.com
+adcolony.com
+adform.net
+adnxs.com
+adsrvr.org
+adtech.de
+amazon-adsystem.com
+applovin.com
+appsflyer.com
+branch.io
+criteo.com
+criteo.net
+inmobi.com
+ironsource.com
+loopme.me
+moatads.com
+mopub.com
+outbrain.com
+pubmatic.com
+rubiconproject.com
+smaato.net
+smartadserver.com
+taboola.com
+tapjoy.com
+unityads.unity3d.com
+vungle.com
+zedo.com
+
+# Analytics and cross-site tracking
+google-analytics.com
+googletagmanager.com
+scorecardresearch.com
+chartbeat.com
+quantserve.com
+hotjar.com
+mixpanel.com
+segment.io
+amplitude.com
+braze.com
+bugsnag.com
+crashlytics.com
+demdex.net
+everesttech.net
+krxd.net
+mathtag.com
+mouseflow.com
+newrelic.com
+nr-data.net
+optimizely.com
+sentry.io
+tiktokw.us
+trackercdn.com
+
+# Harmless tracker verification fixture
+blocked-tracker.test

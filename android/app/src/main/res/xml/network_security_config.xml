@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Public HTTP clients are HTTPS-only. The native bounded Socket implementation can still
+         perform explicit HTTP checks against the validated RFC1918 gateway and fixed Android
+         captive-portal endpoint; Android's domain-config format cannot represent CIDR ranges. -->
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

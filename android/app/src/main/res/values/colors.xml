@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="netguard_launch">#F4FAF7</color>
+    <color name="netguard_launch_dark">#0D1B17</color>
+</resources>
