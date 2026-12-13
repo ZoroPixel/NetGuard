@@ -102,6 +102,10 @@ Confirm `distributionUrl` still names Gradle 8.7, then run the normal Flutter co
 
 `android/app/build.gradle` deliberately retains the Flutter template’s **debug signing placeholder** and disables minification. **Do not distribute that release APK.** Configure a private upload/release keystore outside Git (for example via ignored `android/key.properties` and a `signingConfigs.release` block), verify the resulting APK/AAB certificate, enable and test shrinking/obfuscation as appropriate, and keep keystore passwords in local secret storage—not in source or chat. `*.jks`, `*.keystore`, `*.p12`, `*.pem`, and `android/key.properties` are gitignored.
 
+### Local environment files and secrets
+
+`.gitignore` itself is intentionally tracked so every checkout receives the same protections. NetGuard currently requires **no `.env` file or private API keys**. Local `.env`, `.env.*`, `*.env`, and `.envrc` files are ignored; only placeholder templates such as `.env.example` may be committed. Ignoring a file protects Git history, not an APK: never bundle private server credentials into Flutter assets or client code, because anything shipped inside an APK can be extracted.
+
 ## Permissions and user controls
 
 | Permission / consent | Why it is needed |
@@ -226,6 +230,8 @@ chmod +x android/gradlew
 تأكد أن `distributionUrl` يبقى على Gradle 8.7، ثم شغّل `flutter analyze` والاختبارات الآلية وبنيات debug وrelease قبل الإصدار.
 
 **توقيع الإصدار:** يحتفظ `build.gradle` عمداً بتوقيع debug المؤقت ويعطّل التصغير. **لا توزع APK الموقع بتوقيع debug.** أنشئ مخزن مفاتيح خاصاً خارج Git وإعداد `signingConfigs.release` (مثلاً عبر `android/key.properties` المتجاهل)، وتحقق من شهادة APK/AAB النهائية واحفظ الأسرار محلياً بعيداً عن المصدر والمحادثة. أنماط ملفات المفاتيح مضافة إلى `.gitignore`.
+
+**ملفات البيئة والأسرار:** يُرفع `.gitignore` عمداً ليصل إلى كل نسخة من المشروع، بينما يبقى `.env` محلياً. لا يحتاج نتغارد حالياً أي ملف `.env` أو مفاتيح API سرية. القواعد تتجاهل `.env` و`.env.*` و`*.env` و`.envrc`، وتسمح فقط بقوالب أمثلة خالية من الأسرار مثل `.env.example`. وتذكّر أن منع الملف من Git لا يحميه داخل APK؛ لا تضمّن أسرار خوادم خاصة في أصول Flutter أو كود العميل لأن كل ما داخل APK قابل للاستخراج.
 
 ### الأذونات والخصوصية
 
