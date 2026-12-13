@@ -8,6 +8,14 @@ coverage/
 .flutter-plugins
 .flutter-plugins-dependencies
 
+# Local environment files / secrets (example templates with placeholders may be committed)
+.env
+.env.*
+*.env
+.envrc
+!.env.example
+!.env.*.example
+
 # IDE
 .idea/
 .vscode/
