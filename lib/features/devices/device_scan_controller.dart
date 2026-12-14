@@ -84,7 +84,7 @@ class DeviceScanController extends StateNotifier<DeviceScanState> {
 
   Future<void> loadDevices() async {
     try {
-      final NetworkDetails? network = await _ref.read(currentNetworkProvider.future);
+      final NetworkDetails? network = await _ref.read(currentNetworkProvider.notifier).ready;
       if (network == null) {
         state = state.copyWith(loading: false, devices: <DeviceRecord>[]);
         return;

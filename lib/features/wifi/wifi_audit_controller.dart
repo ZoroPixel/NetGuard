@@ -80,7 +80,7 @@ class WifiAuditController extends StateNotifier<WifiAuditState> {
 
   Future<void> loadLatest() async {
     if (!state.running) state = const WifiAuditState();
-    final NetworkDetails? network = await _ref.read(currentNetworkProvider.future);
+    final NetworkDetails? network = await _ref.read(currentNetworkProvider.notifier).ready;
     if (network == null) {
       state = state.copyWith(loading: false);
       return;
@@ -99,7 +99,7 @@ class WifiAuditController extends StateNotifier<WifiAuditState> {
       return;
     }
     final dynamic rawAudit = scan.summary['audit'];
-    final List<StoredCheck> stored = await db.getChecks(scan!.id);
+    final List<StoredCheck> stored = await db.getChecks(scan.id);
     state = state.copyWith(
       loading: false,
       hasResult: rawAudit is Map<String, dynamic>,

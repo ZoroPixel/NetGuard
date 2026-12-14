@@ -100,7 +100,7 @@ class DashboardPage extends ConsumerWidget {
                     padding: const EdgeInsets.only(top: 8),
                     child: Card(
                       elevation: 0,
-                      color: Theme.of(context).colorScheme.tertiaryContainer.withOpacity(0.5),
+                      color: Theme.of(context).colorScheme.tertiaryContainer.withValues(alpha: 0.5),
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: Text(context.tr('metadataLimited'), style: const TextStyle(height: 1.45)),
@@ -360,7 +360,7 @@ class _ScoreCard extends StatelessWidget {
     };
     return Card(
       elevation: 0,
-      color: color.withOpacity(0.09),
+      color: color.withValues(alpha: 0.09),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.all(18),
@@ -383,7 +383,7 @@ class _ScoreCard extends StatelessWidget {
                           strokeWidth: 10,
                           strokeCap: StrokeCap.round,
                           color: color,
-                          backgroundColor: color.withOpacity(0.15),
+                          backgroundColor: color.withValues(alpha: 0.15),
                         ),
                       ),
                       Text(score.score.toString(), style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: color)),
@@ -447,7 +447,7 @@ class _QuickAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.55),
+      color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.55),
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

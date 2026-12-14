@@ -65,8 +65,8 @@ Platform channels:
 ### Prerequisites
 
 - A **physical Android device** running Android 8.0 (API 26) or newer; API 34 is required to verify Android 14 foreground-service behavior. An emulator is not representative of real Wi-Fi permissions, routing, multicast, or VPN behavior.
-- Flutter **3.22+** / Dart **3.4+**, JDK **17**, Android SDK Platform **34**, and the NDK version selected by your Flutter installation (`flutter.ndkVersion`).
-- Android toolchain pinned by this project: **AGP 8.5.2, Kotlin 1.9.24, Gradle 8.7**, Java/Kotlin target 17, core library desugaring.
+- Flutter **3.27–3.29** (**3.29.3 recommended**, with its bundled Dart SDK), JDK **17**, Android SDK Platform **35** (`compileSdk 35`; `targetSdk 34`, `minSdk 26`), and the NDK version selected by Flutter (`flutter.ndkVersion`; 26.1.10909125 for 3.29.3). Flutter **3.50+** requires a separate migration to its newer Gradle/AGP/Kotlin minimums and is intentionally excluded by `pubspec.yaml` until that migration is complete.
+- Android toolchain pinned by this project: **AGP 8.6.1, Kotlin 1.9.24, Gradle 8.7**, Java/Kotlin target 17, core library desugaring.
 
 Check the host toolchain:
 
@@ -160,7 +160,7 @@ Local IPs, MAC/BSSID values, SSIDs, raw banners, trust labels, and reports are n
 
 Use an isolated test AP/router that you own. Do not run default-credential attempts against a production router without a recovery plan.
 
-1. **Build baseline:** restore wrapper files if needed; run `flutter pub get`, `flutter analyze`, automated tests, and debug/release builds on Flutter 3.22+ with JDK 17/SDK 34. Inspect the merged release manifest and signing certificate.
+1. **Build baseline:** restore wrapper files if needed; run `flutter pub get`, `flutter analyze`, automated tests, and debug/release builds on supported Flutter 3.27–3.29 with JDK 17/SDK 35. Inspect the merged release manifest and signing certificate.
 2. **Consent gate:** before consent, verify scans/VPN are locked. Accept onboarding, then clear/revoke consent and verify native calls still refuse unauthorized operation. Rapid double taps must not create duplicate scans or VPN requests.
 3. **Permissions (API 26–34):** test precise granted, approximate, denied/permanently denied, Location services off, Nearby Wi-Fi denied on API 33+, and notifications denied/granted. Confirm settings recovery and no crash when returning to the app.
 4. **Network boundary:** verify mobile-only, no Wi-Fi, public/foreign IPv4, hostname targets, and another active VPN are rejected. On a controlled `/16` or broader LAN, confirm at most the phone’s `/24` plus the real route/DHCP gateway is contacted and `.1` is never guessed. Test cancellation during TCP, SSDP/NSD, and reverse-DNS stages.
@@ -206,8 +206,8 @@ Use an isolated test AP/router that you own. Do not run default-credential attem
 ### المتطلبات والتشغيل
 
 - هاتف أندرويد حقيقي بنظام **8.0 / API 26** أو أحدث، وجهاز **API 34** لاختبار خدمة المقدمة في أندرويد 14. المحاكي لا يمثل أذونات وتوجيه و multicast وVPN الحقيقية.
-- **Flutter 3.22+ / Dart 3.4+ وJDK 17 وAndroid SDK 34** وإصدار NDK الذي يحدده Flutter.
-- **AGP 8.5.2 وKotlin 1.9.24 وGradle 8.7** وهدف Java/Kotlin 17 مع desugaring.
+- **Flutter 3.27–3.29 (يُنصح بـ3.29.3 مع Dart المضمّن) وJDK 17 وAndroid SDK 35** (`compileSdk 35` مع بقاء `targetSdk 34` و`minSdk 26`) وإصدار NDK الذي يحدده Flutter (وهو 26.1.10909125 لإصدار 3.29.3). يتطلب **Flutter 3.50+** ترحيلاً مستقلاً لإصدارات Gradle/AGP/Kotlin الجديدة، ولذلك يمنعه قيد `pubspec.yaml` حتى اكتمال الترحيل.
+- **AGP 8.6.1 وKotlin 1.9.24 وGradle 8.7** وهدف Java/Kotlin 17 مع desugaring.
 
 ```bash
 flutter doctor -v
@@ -270,7 +270,7 @@ chmod +x android/gradlew
 
 استخدم نقطة وصول وراوتر اختبار معزولين تملكهما.
 
-1. **البناء:** استعد wrapper عند الحاجة، وشغّل `flutter pub get` و`flutter analyze` والاختبارات وبنيات debug/release على JDK17/SDK34، وافحص Manifest والشهادة النهائية.
+1. **البناء:** استعد wrapper عند الحاجة، وشغّل `flutter pub get` و`flutter analyze` والاختبارات وبنيات debug/release على JDK17/SDK35، وافحص Manifest والشهادة النهائية.
 2. **الموافقة والأذونات:** تحقق من القفل قبل الموافقة وبعد إلغائها، ومن الموقع الدقيق/التقريبي/المرفوض، وإيقاف خدمات الموقع، وNearby على API33+، والإشعارات، والعودة من الإعدادات، والنقر المزدوج السريع.
 3. **حدود الشبكة:** اختبر الجوال فقط وغياب الواي فاي والعناوين العامة/الخارجة والأسماء وVPN آخر. على `/16` مختبري تأكد من مسح `/24` الهاتف والبوابة الحقيقية فقط، ومن الإلغاء أثناء كل مرحلة.
 4. **الأجهزة وخط الأساس:** لا إنذار زائف في أول فحص مكتمل، ثم تنبيه لجهاز جديد غير موثوق، وبقاء الاسم/الثقة/OUI. احذف السجل وقيّد بيانات الواي فاي للتأكد من ربط شبكة واحدة لا لبس فيها دون دمج راوترين يشتركان في `192.168.1.1/24`.

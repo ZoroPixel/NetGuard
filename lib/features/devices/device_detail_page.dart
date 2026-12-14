@@ -67,7 +67,7 @@ class _DeviceDetailPageState extends ConsumerState<DeviceDetailPage> {
         children: <Widget>[
           Card(
             elevation: 0,
-            color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.45),
+            color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.45),
             child: Padding(
               padding: const EdgeInsets.all(18),
               child: Row(

@@ -44,6 +44,21 @@ class NetworkDetails {
     this.bssid,
   });
 
+  final String gatewayIp;
+  final String phoneIp;
+  final int prefixLength;
+  final int scanPrefixLength;
+  final String netmaskIp;
+  final int rssi;
+  final int linkSpeedMbps;
+  final int frequencyMhz;
+  final String band;
+  final String encryption;
+  final String networkKey;
+  final bool metadataLimited;
+  final String? ssid;
+  final String? bssid;
+
   factory NetworkDetails.fromMap(Map<dynamic, dynamic> map) => NetworkDetails(
         ssid: map['ssid'] as String?,
         bssid: map['bssid'] as String?,
@@ -90,6 +105,12 @@ class DeviceService {
     this.server,
   });
 
+  final String source;
+  final String? hostname;
+  final String? service;
+  final int? port;
+  final String? server;
+
   factory DeviceService.fromMap(Map<dynamic, dynamic> map) => DeviceService(
         source: map['source'] as String? ?? '',
         hostname: map['hostname'] as String?,
@@ -120,6 +141,17 @@ class DiscoveredDevice {
     this.mac,
     this.macSource,
   });
+
+  final String ip;
+  final String vendor;
+  final List<int> openPorts;
+  final List<DeviceService> services;
+  final String deviceType;
+  final bool isGateway;
+  final bool isThisDevice;
+  final String? hostname;
+  final String? mac;
+  final String? macSource;
 
   factory DiscoveredDevice.fromMap(Map<dynamic, dynamic> map) => DiscoveredDevice(
         ip: map['ip'] as String? ?? '',
@@ -177,6 +209,13 @@ class PortResult {
     this.version,
   });
 
+  final int port;
+  final String service;
+  final String risk;
+  final String? banner;
+  final String? product;
+  final String? version;
+
   factory PortResult.fromMap(Map<dynamic, dynamic> map) => PortResult(
         port: asInt(map['port']),
         service: map['service'] as String? ?? 'TCP',
@@ -203,6 +242,11 @@ class AuditCheckModel {
     required this.severity,
     required this.details,
   });
+
+  final String id;
+  final String status;
+  final String severity;
+  final Map<String, dynamic> details;
 
   factory AuditCheckModel.fromMap(Map<dynamic, dynamic> map) => AuditCheckModel(
         id: map['id'] as String? ?? 'unknown',
@@ -232,6 +276,16 @@ class WifiAccessPoint {
     this.bssid,
   });
 
+  final int rssi;
+  final int frequencyMhz;
+  final int channel;
+  final String band;
+  final String security;
+  final bool wps;
+  final bool connected;
+  final String? ssid;
+  final String? bssid;
+
   factory WifiAccessPoint.fromMap(Map<dynamic, dynamic> map) => WifiAccessPoint(
         ssid: map['ssid'] as String?,
         bssid: map['bssid'] as String?,
@@ -260,6 +314,10 @@ class WifiAccessPoint {
 class ChannelUsage {
   const ChannelUsage({required this.channel, required this.count, required this.band});
 
+  final int channel;
+  final int count;
+  final String band;
+
   factory ChannelUsage.fromMap(Map<dynamic, dynamic> map) => ChannelUsage(
         channel: asInt(map['channel']),
         count: asInt(map['count']),
@@ -279,6 +337,14 @@ class WifiAuditResult {
     required this.channels,
     this.wpsDetected,
   });
+
+  final String encryption;
+  final String grade;
+  final bool freshScanRequested;
+  final int currentChannel;
+  final List<WifiAccessPoint> nearby;
+  final List<ChannelUsage> channels;
+  final bool? wpsDetected;
 
   factory WifiAuditResult.fromMap(Map<dynamic, dynamic> map) => WifiAuditResult(
         encryption: map['encryption'] as String? ?? 'Unknown',

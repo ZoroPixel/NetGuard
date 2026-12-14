@@ -97,7 +97,7 @@ class _RouterCheckPageState extends ConsumerState<RouterCheckPage> {
               children: <Widget>[
                 Card(
                   elevation: 0,
-                  color: Theme.of(context).colorScheme.secondaryContainer.withOpacity(0.45),
+                  color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.45),
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Column(

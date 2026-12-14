@@ -6,7 +6,6 @@ import 'app.dart';
 import 'core/db/app_database.dart';
 import 'core/settings/settings_controller.dart';
 import 'services/notification_service.dart';
-import 'services/platform_service.dart';
 import 'services/providers.dart';
 
 Future<void> main() async {

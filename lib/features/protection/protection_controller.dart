@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/db/app_database.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/models/database_models.dart';
+import '../../core/models/network_models.dart';
 import '../../core/settings/settings_controller.dart';
 import '../../core/utils/domain_utils.dart';
 import '../../core/widgets/common.dart';
@@ -274,7 +275,7 @@ class ProtectionController extends StateNotifier<ProtectionState> {
         );
       case 'blockedBatch':
         final List<Map<String, dynamic>> entries = (event['entries'] as List<dynamic>? ?? const <dynamic>[])
-            .map(channelMap)
+            .map<Map<String, dynamic>>(channelMap)
             .toList();
         final String batchId = event['batchId'] as String? ?? '';
         for (int attempt = 0; attempt < 4; attempt++) {

@@ -132,7 +132,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                           return Card(
                             elevation: 0,
                             margin: EdgeInsets.zero,
-                            color: selected ? Theme.of(context).colorScheme.primaryContainer.withOpacity(0.55) : null,
+                            color: selected ? Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.55) : null,
                             child: ListTile(
                               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                               leading: _comparing

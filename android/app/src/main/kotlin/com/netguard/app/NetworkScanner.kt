@@ -22,7 +22,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import javax.net.ssl.SSLSocket
-import javax.net.ssl.SSLSocketFactory
+import javax.net.ssl.HttpsURLConnection
 
 data class ScanTuning(val concurrency: Int = 50, val timeoutMs: Int = 1000) {
     val safeConcurrency = concurrency.coerceIn(1, 100)
@@ -316,7 +316,7 @@ class NetworkScanner(private val context: android.content.Context) {
         val tlsPorts = setOf(443, 465, 636, 8443, 989, 990, 993, 995, 2083, 2087)
         val activeSocket: Socket = if (port in tlsPorts) {
             try {
-                val tls = SSLSocketFactory.getDefault().createSocket(socket, ip, port, true) as SSLSocket
+                val tls = HttpsURLConnection.getDefaultSSLSocketFactory().createSocket(socket, ip, port, true) as SSLSocket
                 onTlsSocket(tls)
                 tls.soTimeout = 1000
                 tls.startHandshake()
