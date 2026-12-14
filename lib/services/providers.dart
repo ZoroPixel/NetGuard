@@ -54,8 +54,23 @@ class CurrentNetworkController extends StateNotifier<AsyncValue<NetworkDetails?>
   }
 
   final Ref _ref;
+  Future<NetworkDetails?>? _activeLoad;
 
-  Future<NetworkDetails?> refresh() async {
+  /// Completes with the first loaded network without starting a duplicate channel request.
+  /// Once state contains data, returns that latest value (including after [setNetwork]).
+  Future<NetworkDetails?> get ready {
+    final AsyncValue<NetworkDetails?> current = state;
+    if (current.hasValue) return Future<NetworkDetails?>.value(current.value);
+    return _activeLoad ?? Future<NetworkDetails?>.value(null);
+  }
+
+  Future<NetworkDetails?> refresh() {
+    final Future<NetworkDetails?> load = _load();
+    _activeLoad = load;
+    return load;
+  }
+
+  Future<NetworkDetails?> _load() async {
     try {
       NetworkDetails network = await _ref.read(platformServiceProvider).getCurrentNetwork();
       final String resolvedKey = await _ref.read(appDatabaseProvider).resolveNetworkKey(network);
@@ -82,7 +97,8 @@ class DashboardData {
 
 final FutureProvider<DashboardData> dashboardDataProvider = FutureProvider<DashboardData>((Ref ref) async {
   ref.watch(localDataRevisionProvider);
-  final NetworkDetails? network = await ref.watch(currentNetworkProvider.future);
+  ref.watch(currentNetworkProvider);
+  final NetworkDetails? network = await ref.read(currentNetworkProvider.notifier).ready;
   if (network == null) {
     return const DashboardData(scans: <ScanRecord>[], devices: <DeviceRecord>[], checks: <StoredCheck>[]);
   }

@@ -74,7 +74,7 @@ class DnsAuditController extends StateNotifier<DnsAuditState> {
   bool _previousHasResult = false;
 
   Future<void> loadLatest() async {
-    final NetworkDetails? network = await _ref.read(currentNetworkProvider.future);
+    final NetworkDetails? network = await _ref.read(currentNetworkProvider.notifier).ready;
     if (network == null) {
       state = state.copyWith(loading: false);
       return;

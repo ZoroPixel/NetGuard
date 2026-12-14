@@ -74,7 +74,7 @@ class RouterCheckController extends StateNotifier<RouterCheckState> {
   Map<String, AuditCheckModel> _previousChecks = const <String, AuditCheckModel>{};
 
   Future<void> loadLatest() async {
-    final NetworkDetails? network = await _ref.read(currentNetworkProvider.future);
+    final NetworkDetails? network = await _ref.read(currentNetworkProvider.notifier).ready;
     if (network == null) {
       state = state.copyWith(loading: false);
       return;
