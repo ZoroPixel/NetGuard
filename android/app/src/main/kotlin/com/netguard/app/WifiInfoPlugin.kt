@@ -114,7 +114,7 @@ class WifiInfoPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
                     } catch (error: kotlinx.coroutines.CancellationException) {
                         emit(mapOf("event" to "complete", "scanId" to scanId, "cancelled" to true))
                     } catch (error: Exception) {
-                        emit(mapOf("event" to "error", "scanId" to scanId, "code" to (error as? NetGuardException)?.code ?: "WIFI_AUDIT_FAILED", "message" to (error.message ?: "Wi-Fi audit failed")))
+                        emit(mapOf("event" to "error", "scanId" to scanId, "code" to ((error as? NetGuardException)?.code ?: "WIFI_AUDIT_FAILED"), "message" to (error.message ?: "Wi-Fi audit failed")))
                     } finally {
                         jobs.remove(scanId, job)
                     }

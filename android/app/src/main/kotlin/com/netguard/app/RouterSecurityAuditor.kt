@@ -14,7 +14,7 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import javax.net.ssl.SSLSocket
-import javax.net.ssl.SSLSocketFactory
+import javax.net.ssl.HttpsURLConnection
 
 data class AuditCheck(
     val id: String,
@@ -357,7 +357,7 @@ class RouterSecurityAuditor(
             socket.connect(java.net.InetSocketAddress(gateway, port), 2000)
             socket.soTimeout = 2000
             if (tls) {
-                active = SSLSocketFactory.getDefault().createSocket(socket, gateway, port, true) as SSLSocket
+                active = HttpsURLConnection.getDefaultSSLSocketFactory().createSocket(socket, gateway, port, true) as SSLSocket
                 active.soTimeout = 2000
                 (active as SSLSocket).startHandshake()
             }
@@ -477,7 +477,7 @@ class RouterSecurityAuditor(
             Regex("(?is)<title[^>]*>(.*?)</title>").find(it)?.groupValues?.get(1)
                 ?.replace(Regex("<[^>]+>"), "")?.trim()?.take(100)
         }
-        val server = response?.headers["server"] ?: upnp.firstNotNullOfOrNull { it.server }
+        val server = response?.let { it.headers["server"] } ?: upnp.firstNotNullOfOrNull { it.server }
         val searchable = listOfNotNull(title, server, upnp.joinToString(" ") { it.service.orEmpty() })
             .joinToString(" ")
         val vendors = linkedMapOf(

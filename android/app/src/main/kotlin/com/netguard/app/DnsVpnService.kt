@@ -160,7 +160,7 @@ class DnsVpnService : VpnService() {
                     emitStatus()
                     return START_STICKY
                 } catch (error: Exception) {
-                    emitEvent(mapOf("type" to "error", "code" to (error as? NetGuardException)?.code ?: "VPN_START_FAILED", "message" to error.message))
+                    emitEvent(mapOf("type" to "error", "code" to ((error as? NetGuardException)?.code ?: "VPN_START_FAILED"), "message" to error.message))
                     shutdown("error", revoked = false)
                     return START_NOT_STICKY
                 }

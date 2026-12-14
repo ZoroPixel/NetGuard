@@ -66,11 +66,11 @@ class ScannerPlugin(
     private var eventChannel: EventChannel? = null
     private val mainHandler = Handler(Looper.getMainLooper())
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val operations = ConcurrentHashMap<String, Operation>()
+    private val operations = ConcurrentHashMap<String, ScanOperation>()
     @Volatile private var eventSink: EventChannel.EventSink? = null
     @Volatile private var tuning = ScanTuning()
 
-    private data class Operation(val job: Job, val control: ScanControl, val kind: String)
+    private data class ScanOperation(val job: Job, val control: ScanControl, val kind: String)
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
@@ -306,7 +306,7 @@ class ScannerPlugin(
                 operations.remove(scanId)
             }
         }
-        operations[scanId] = Operation(job, control, kind)
+        operations[scanId] = ScanOperation(job, control, kind)
         job.start()
         result.success(scanId)
     }
