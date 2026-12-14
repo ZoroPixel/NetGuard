@@ -39,9 +39,9 @@ class _PortScannerPageState extends ConsumerState<PortScannerPage> {
       // Never notify other provider listeners (including the mounted Settings tab) during build.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        final PortScanController controller = ref.read(portScanControllerProvider.notifier);
-        if (!controller.state.running && controller.state.target != widget.initialTarget) {
-          controller.clear(target: widget.initialTarget);
+        final PortScanState current = ref.read(portScanControllerProvider);
+        if (!current.running && current.target != widget.initialTarget) {
+          ref.read(portScanControllerProvider.notifier).clear(target: widget.initialTarget);
         }
       });
     }
