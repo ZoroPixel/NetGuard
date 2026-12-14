@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -56,6 +57,20 @@ class AppDatabase extends GeneratedDatabase {
       ),
     );
     final AppDatabase database = AppDatabase._(path, executor);
+    await database.initialize();
+    return database;
+  }
+
+  @visibleForTesting
+  static Future<AppDatabase> memoryForTesting() async {
+    final AppDatabase database = AppDatabase._(
+      ':memory:',
+      NativeDatabase.memory(
+        setup: (native) {
+          native.execute('PRAGMA foreign_keys = ON');
+        },
+      ),
+    );
     await database.initialize();
     return database;
   }
@@ -231,21 +246,10 @@ class AppDatabase extends GeneratedDatabase {
     }
   }
 
-  Future<T> _transaction<T>(Future<T> Function() body) => _serialized<T>(() async {
-        await customStatement('BEGIN IMMEDIATE');
-        try {
-          final T result = await body();
-          await customStatement('COMMIT');
-          return result;
-        } catch (_) {
-          try {
-            await customStatement('ROLLBACK');
-          } catch (_) {
-            // Preserve the original database error if the connection already rolled back.
-          }
-          rethrow;
-        }
-      });
+  /// Uses Drift's transaction zone so nested reads/writes stay on the transaction executor.
+  /// [_serialized] still makes the whole operation reentrant and exclusive within this instance.
+  Future<T> _transaction<T>(Future<T> Function() body) =>
+      _serialized<T>(() => transaction<T>(body));
 
   Future<List<QueryRow>> _select(
     String sql, [
@@ -591,7 +595,14 @@ class AppDatabase extends GeneratedDatabase {
   }
 
   Future<void> savePortResults(String scanId, String ip, List<PortResult> results, int scannedAt) =>
-      _transaction<void>(() async {
+      _transaction<void>(() => _replacePortResults(scanId, ip, results, scannedAt));
+
+  Future<void> _replacePortResults(
+    String scanId,
+    String ip,
+    List<PortResult> results,
+    int scannedAt,
+  ) async {
     await _execute('DELETE FROM port_results WHERE scan_id = ?', <Variable<Object>>[Variable.withString(scanId)]);
     for (final PortResult result in results) {
       await _execute(
@@ -611,7 +622,7 @@ class AppDatabase extends GeneratedDatabase {
         ],
       );
     }
-  });
+  }
 
   Future<void> completePortScan({
     required String scanId,
@@ -623,7 +634,7 @@ class AppDatabase extends GeneratedDatabase {
     List<int>? scannedPorts,
   }) =>
       _transaction<void>(() async {
-        await savePortResults(scanId, ip, results, scannedAt);
+        await _replacePortResults(scanId, ip, results, scannedAt);
         await saveTargetSnapshot(scanId: scanId, ip: ip, ports: results);
         final DeviceRecord? known = await getDeviceByIp(networkKey, ip);
         if (known != null) {
