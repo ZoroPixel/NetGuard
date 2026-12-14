@@ -1,22 +1,35 @@
+import 'dart:ffi';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netguard/core/db/app_database.dart';
 import 'package:netguard/core/models/database_models.dart';
 import 'package:netguard/core/models/network_models.dart';
+import 'package:sqlite3/open.dart';
+
+DynamicLibrary _openLinuxSqlite() {
+  // Linux runtime packages ship the versioned SONAME; libsqlite3-dev adds the
+  // unversioned symlink that package:sqlite3 otherwise looks for.
+  try {
+    return DynamicLibrary.open('libsqlite3.so.0');
+  } on ArgumentError {
+    return DynamicLibrary.open('libsqlite3.so');
+  }
+}
+
+Future<AppDatabase> _openTestDatabase() async {
+  final AppDatabase db = await AppDatabase.memoryForTesting();
+  addTearDown(db.close);
+  return db;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  late AppDatabase db;
-
-  setUp(() async {
-    db = await AppDatabase.memoryForTesting();
-  });
-
-  tearDown(() async {
-    await db.close();
-  });
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  open.overrideFor(OperatingSystem.linux, _openLinuxSqlite);
 
   test('completePortScan atomically saves results, target snapshot, and summary', () async {
+    final AppDatabase db = await _openTestDatabase();
     const String scanId = 'ports_complete';
     const String networkKey = 'test-network';
     const String target = '192.168.1.50';
@@ -66,6 +79,7 @@ void main() {
   });
 
   test('port completion removes only retested closed ports from a known device', () async {
+    final AppDatabase db = await _openTestDatabase();
     const String networkKey = 'test-network';
     const String target = '192.168.1.50';
     const int now = 1700000000000;
