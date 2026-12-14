@@ -6,7 +6,6 @@ import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/finding_copy.dart';
 import '../../core/models/network_models.dart';
 import '../../core/widgets/common.dart';
-import '../../services/cve_service.dart';
 import '../../services/providers.dart';
 import 'port_scan_controller.dart';
 
@@ -222,7 +221,7 @@ class PortResultCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
         leading: CircleAvatar(
-          backgroundColor: statusColor(context, result.risk).withOpacity(0.12),
+          backgroundColor: statusColor(context, result.risk).withValues(alpha: 0.12),
           child: Text(result.port.toString(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: statusColor(context, result.risk))),
         ),
         title: Text(result.service, style: const TextStyle(fontWeight: FontWeight.w700)),

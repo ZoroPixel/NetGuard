@@ -95,7 +95,7 @@ class _ProtectionPageState extends ConsumerState<ProtectionPage> with AutomaticK
                   elevation: 0,
                   color: state.running
                       ? Theme.of(context).colorScheme.primaryContainer
-                      : Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.55),
+                      : Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
                   child: Padding(
                     padding: const EdgeInsets.all(18),
                     child: Column(
@@ -272,7 +272,7 @@ class _ProtectionPageState extends ConsumerState<ProtectionPage> with AutomaticK
                 const SizedBox(height: 14),
                 Card(
                   elevation: 0,
-                  color: Theme.of(context).colorScheme.secondaryContainer.withOpacity(0.4),
+                  color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.4),
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Text(context.tr('testProtectionHint'), style: const TextStyle(height: 1.5)),

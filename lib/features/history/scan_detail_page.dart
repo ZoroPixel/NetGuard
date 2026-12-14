@@ -108,7 +108,7 @@ class _ScanDetailPageState extends ConsumerState<ScanDetailPage> {
           children: <Widget>[
             Card(
               elevation: 0,
-              color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.45),
+              color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.45),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(

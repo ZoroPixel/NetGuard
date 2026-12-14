@@ -99,7 +99,7 @@ class WifiAuditController extends StateNotifier<WifiAuditState> {
       return;
     }
     final dynamic rawAudit = scan.summary['audit'];
-    final List<StoredCheck> stored = await db.getChecks(scan!.id);
+    final List<StoredCheck> stored = await db.getChecks(scan.id);
     state = state.copyWith(
       loading: false,
       hasResult: rawAudit is Map<String, dynamic>,

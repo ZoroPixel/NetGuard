@@ -114,7 +114,7 @@ class _GradeCard extends StatelessWidget {
     final Color color = strong ? const Color(0xFF16855B) : result.grade == 'C' ? const Color(0xFFD07A12) : Theme.of(context).colorScheme.error;
     return Card(
       elevation: 0,
-      color: color.withOpacity(0.12),
+      color: color.withValues(alpha: 0.12),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Row(

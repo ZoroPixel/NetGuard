@@ -168,7 +168,7 @@ class _ScanProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final double? progress = state.total > 0 ? state.completed / state.total : null;
     return Container(
-      color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.35),
+      color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.35),
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       child: Column(
         children: <Widget>[

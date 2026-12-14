@@ -16,7 +16,7 @@ String? normalizeDomain(String input) {
 bool looksLikePrivateIpv4(String input) {
   final List<String> parts = input.trim().split('.');
   if (parts.length != 4) return false;
-  final List<int>? octets = parts.map(int.tryParse).whereType<int>().toList();
+  final List<int> octets = parts.map(int.tryParse).whereType<int>().toList();
   if (octets.length != 4 || octets.any((int value) => value < 0 || value > 255)) return false;
   if (parts.any((String part) => !RegExp(r'^\d{1,3}$').hasMatch(part) || int.tryParse(part) == null)) return false;
   return octets[0] == 10 ||

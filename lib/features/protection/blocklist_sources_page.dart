@@ -202,7 +202,7 @@ class _BlocklistSourcesPageState extends ConsumerState<BlocklistSourcesPage> {
             children: <Widget>[
               Card(
                 elevation: 0,
-                color: Theme.of(context).colorScheme.secondaryContainer.withOpacity(0.4),
+                color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.4),
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Text(context.tr('remoteListNotice'), style: const TextStyle(height: 1.5)),
