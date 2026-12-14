@@ -249,13 +249,13 @@ class AppDatabase extends GeneratedDatabase {
 
   Future<List<QueryRow>> _select(
     String sql, [
-    List<Variable<dynamic>> variables = const <Variable<dynamic>>[],
+    List<Variable<Object>> variables = const <Variable<Object>>[],
   ]) =>
       _serialized<List<QueryRow>>(() => customSelect(sql, variables: variables).get());
 
   Future<int> _execute(
     String sql, [
-    List<Variable<dynamic>> variables = const <Variable<dynamic>>[],
+    List<Variable<Object>> variables = const <Variable<Object>>[],
   ]) =>
       _serialized<int>(() => customUpdate(sql, variables: variables));
 
@@ -270,7 +270,7 @@ class AppDatabase extends GeneratedDatabase {
           SELECT network_key FROM scans UNION SELECT network_key FROM devices
         ) AS known_networks
         WHERE network_key LIKE ? OR network_key IN (?, ?) LIMIT 2''',
-        <Variable<dynamic>>[
+        <Variable<Object>>[
           Variable.withString('%|$legacyPrefix'),
           Variable.withString(legacyPrefix),
           Variable.withString(legacyScanPrefix),
@@ -286,14 +286,14 @@ class AppDatabase extends GeneratedDatabase {
       '''SELECT 1 FROM (
         SELECT network_key FROM scans UNION SELECT network_key FROM devices
       ) AS known_networks WHERE network_key = ? LIMIT 1''',
-      <Variable<dynamic>>[Variable.withString(network.networkKey)],
+      <Variable<Object>>[Variable.withString(network.networkKey)],
     );
     if (canonical.isNotEmpty) return network.networkKey;
     final List<QueryRow> legacy = await _select(
       '''SELECT DISTINCT network_key FROM (
         SELECT network_key FROM scans UNION SELECT network_key FROM devices
       ) AS known_networks WHERE network_key IN (?, ?) LIMIT 2''',
-      <Variable<dynamic>>[Variable.withString(legacyPrefix), Variable.withString(legacyScanPrefix)],
+      <Variable<Object>>[Variable.withString(legacyPrefix), Variable.withString(legacyScanPrefix)],
     );
     return legacy.length == 1
         ? legacy.first.data['network_key'] as String? ?? network.networkKey
@@ -307,7 +307,7 @@ class AppDatabase extends GeneratedDatabase {
           AND summary NOT LIKE '%"started":true%'
           AND summary NOT LIKE '%"cancelled":true%'
           AND summary NOT LIKE '%"error":%' ''',
-      <Variable<dynamic>>[Variable.withString(networkKey), Variable.withString(excludingScanId)],
+      <Variable<Object>>[Variable.withString(networkKey), Variable.withString(excludingScanId)],
     );
     return asInt(rows.first.data['count']) > 0;
   }
@@ -325,7 +325,7 @@ class AppDatabase extends GeneratedDatabase {
       '''INSERT INTO scans
         (id, scanned_at, network_name, network_key, scan_type, target, summary, device_count)
         VALUES (?, ?, ?, ?, ?, NULLIF(?, ''), ?, 0)''',
-      <Variable<dynamic>>[
+      <Variable<Object>>[
         Variable.withString(id),
         Variable.withInt(scannedAt),
         Variable.withString(networkName),
@@ -344,7 +344,7 @@ class AppDatabase extends GeneratedDatabase {
   }) async {
     await _execute(
       'UPDATE scans SET summary = ?, device_count = ? WHERE id = ?',
-      <Variable<dynamic>>[
+      <Variable<Object>>[
         Variable.withString(jsonEncode(summary)),
         Variable.withInt(deviceCount),
         Variable.withString(scanId),
@@ -354,7 +354,7 @@ class AppDatabase extends GeneratedDatabase {
 
   Future<List<ScanRecord>> getScans({String? networkKey, String? scanType, int limit = 200}) async {
     final List<String> where = <String>[];
-    final List<Variable<dynamic>> variables = <Variable<dynamic>>[];
+    final List<Variable<Object>> variables = <Variable<Object>>[];
     if (networkKey != null) {
       where.add('network_key = ?');
       variables.add(Variable.withString(networkKey));
@@ -375,16 +375,16 @@ class AppDatabase extends GeneratedDatabase {
   Future<ScanRecord?> getScan(String id) async {
     final List<QueryRow> rows = await _select(
       'SELECT * FROM scans WHERE id = ?',
-      <Variable<dynamic>>[Variable.withString(id)],
+      <Variable<Object>>[Variable.withString(id)],
     );
     return rows.isEmpty ? null : ScanRecord.fromRow(rows.first.data);
   }
 
   Future<void> deleteScan(String id) => _transaction<void>(() async {
-        await _execute('DELETE FROM scan_devices WHERE scan_id = ?', <Variable<dynamic>>[Variable.withString(id)]);
-        await _execute('DELETE FROM port_results WHERE scan_id = ?', <Variable<dynamic>>[Variable.withString(id)]);
-        await _execute('DELETE FROM check_results WHERE scan_id = ?', <Variable<dynamic>>[Variable.withString(id)]);
-        await _execute('DELETE FROM scans WHERE id = ?', <Variable<dynamic>>[Variable.withString(id)]);
+        await _execute('DELETE FROM scan_devices WHERE scan_id = ?', <Variable<Object>>[Variable.withString(id)]);
+        await _execute('DELETE FROM port_results WHERE scan_id = ?', <Variable<Object>>[Variable.withString(id)]);
+        await _execute('DELETE FROM check_results WHERE scan_id = ?', <Variable<Object>>[Variable.withString(id)]);
+        await _execute('DELETE FROM scans WHERE id = ?', <Variable<Object>>[Variable.withString(id)]);
       });
 
   Future<SaveDeviceOutcome> saveDiscoveredDevice({
@@ -397,7 +397,7 @@ class AppDatabase extends GeneratedDatabase {
     final int now = DateTime.now().millisecondsSinceEpoch;
     final List<QueryRow> existing = await _select(
       'SELECT is_trusted, open_ports, services FROM devices WHERE network_key = ? AND ip = ?',
-      <Variable<dynamic>>[Variable.withString(networkKey), Variable.withString(device.ip)],
+      <Variable<Object>>[Variable.withString(networkKey), Variable.withString(device.ip)],
     );
     final bool isNew = existing.isEmpty;
     final bool trusted = !isNew && asInt(existing.first.data['is_trusted']) == 1;
@@ -449,7 +449,7 @@ class AppDatabase extends GeneratedDatabase {
         last_seen = excluded.last_seen,
         open_ports = excluded.open_ports,
         services = excluded.services''',
-      <Variable<dynamic>>[
+      <Variable<Object>>[
         Variable.withString(networkKey),
         Variable.withString(device.ip),
         Variable.withString(device.mac ?? ''),
@@ -473,7 +473,7 @@ class AppDatabase extends GeneratedDatabase {
       '''INSERT OR REPLACE INTO scan_devices
         (scan_id, ip, hostname, vendor, device_type, open_ports_json)
         VALUES (?, ?, NULLIF(?, ''), ?, ?, ?)''',
-      <Variable<dynamic>>[
+      <Variable<Object>>[
         Variable.withString(scanId),
         Variable.withString(device.ip),
         Variable.withString(device.hostname ?? ''),
@@ -493,7 +493,7 @@ class AppDatabase extends GeneratedDatabase {
       '''INSERT OR REPLACE INTO scan_devices
         (scan_id, ip, hostname, vendor, device_type, open_ports_json)
         VALUES (?, ?, NULL, 'Unknown', 'unknown', ?)''',
-      <Variable<dynamic>>[
+      <Variable<Object>>[
         Variable.withString(scanId),
         Variable.withString(ip),
         Variable.withString(jsonEncode(ports.map((PortResult result) => result.port).toList())),
@@ -507,7 +507,7 @@ class AppDatabase extends GeneratedDatabase {
     String filter = 'all',
   }) async {
     final List<String> conditions = <String>['network_key = ?'];
-    final List<Variable<dynamic>> variables = <Variable<dynamic>>[Variable.withString(networkKey)];
+    final List<Variable<Object>> variables = <Variable<Object>>[Variable.withString(networkKey)];
     if (filter == 'trusted') {
       conditions.add('is_trusted = 1');
     } else if (filter == 'unknown') {
@@ -533,7 +533,7 @@ class AppDatabase extends GeneratedDatabase {
   Future<DeviceRecord?> getDeviceByIp(String networkKey, String ip) async {
     final List<QueryRow> rows = await _select(
       'SELECT * FROM devices WHERE network_key = ? AND ip = ?',
-      <Variable<dynamic>>[Variable.withString(networkKey), Variable.withString(ip)],
+      <Variable<Object>>[Variable.withString(networkKey), Variable.withString(ip)],
     );
     return rows.isEmpty ? null : DeviceRecord.fromRow(rows.first.data);
   }
@@ -541,7 +541,7 @@ class AppDatabase extends GeneratedDatabase {
   Future<DeviceRecord?> getDeviceById(int id) async {
     final List<QueryRow> rows = await _select(
       'SELECT * FROM devices WHERE id = ?',
-      <Variable<dynamic>>[Variable.withInt(id)],
+      <Variable<Object>>[Variable.withInt(id)],
     );
     return rows.isEmpty ? null : DeviceRecord.fromRow(rows.first.data);
   }
@@ -549,32 +549,32 @@ class AppDatabase extends GeneratedDatabase {
   Future<void> renameDevice(int id, String? name) async {
     await _execute(
       "UPDATE devices SET custom_name = NULLIF(?, '') WHERE id = ?",
-      <Variable<dynamic>>[Variable.withString(name?.trim() ?? ''), Variable.withInt(id)],
+      <Variable<Object>>[Variable.withString(name?.trim() ?? ''), Variable.withInt(id)],
     );
   }
 
   Future<void> updateDeviceVendor(int id, String vendor) async {
     await _execute(
       'UPDATE devices SET vendor = ? WHERE id = ?',
-      <Variable<dynamic>>[Variable.withString(vendor), Variable.withInt(id)],
+      <Variable<Object>>[Variable.withString(vendor), Variable.withInt(id)],
     );
   }
 
   Future<void> setDeviceTrusted(int id, bool trusted) async {
     await _execute(
       'UPDATE devices SET is_trusted = ?, is_new = 0 WHERE id = ?',
-      <Variable<dynamic>>[Variable.withInt(trusted ? 1 : 0), Variable.withInt(id)],
+      <Variable<Object>>[Variable.withInt(trusted ? 1 : 0), Variable.withInt(id)],
     );
   }
 
   Future<void> markDeviceSeen(int id) async {
-    await _execute('UPDATE devices SET is_new = 0 WHERE id = ?', <Variable<dynamic>>[Variable.withInt(id)]);
+    await _execute('UPDATE devices SET is_new = 0 WHERE id = ?', <Variable<Object>>[Variable.withInt(id)]);
   }
 
   Future<void> updateDevicePorts(String networkKey, String ip, List<int> ports) async {
     await _execute(
       'UPDATE devices SET open_ports = ? WHERE network_key = ? AND ip = ?',
-      <Variable<dynamic>>[
+      <Variable<Object>>[
         Variable.withString(jsonEncode(ports)),
         Variable.withString(networkKey),
         Variable.withString(ip),
@@ -585,20 +585,20 @@ class AppDatabase extends GeneratedDatabase {
   Future<List<DeviceSnapshot>> getScanDevices(String scanId) async {
     final List<QueryRow> rows = await _select(
       'SELECT * FROM scan_devices WHERE scan_id = ? ORDER BY ip',
-      <Variable<dynamic>>[Variable.withString(scanId)],
+      <Variable<Object>>[Variable.withString(scanId)],
     );
     return rows.map((QueryRow row) => DeviceSnapshot.fromRow(row.data)).toList();
   }
 
   Future<void> savePortResults(String scanId, String ip, List<PortResult> results, int scannedAt) =>
       _transaction<void>(() async {
-    await _execute('DELETE FROM port_results WHERE scan_id = ?', <Variable<dynamic>>[Variable.withString(scanId)]);
+    await _execute('DELETE FROM port_results WHERE scan_id = ?', <Variable<Object>>[Variable.withString(scanId)]);
     for (final PortResult result in results) {
       await _execute(
         '''INSERT INTO port_results
           (scan_id, ip, port, service, risk, banner, product, version, scanned_at)
           VALUES (?, ?, ?, ?, ?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), ?)''',
-        <Variable<dynamic>>[
+        <Variable<Object>>[
           Variable.withString(scanId),
           Variable.withString(ip),
           Variable.withInt(result.port),
@@ -637,7 +637,7 @@ class AppDatabase extends GeneratedDatabase {
           await updateDevicePorts(networkKey, ip, merged);
           await _execute(
             "UPDATE scan_devices SET hostname = NULLIF(?, ''), vendor = ?, device_type = ? WHERE scan_id = ? AND ip = ?",
-            <Variable<dynamic>>[
+            <Variable<Object>>[
               Variable.withString(known.hostname ?? ''),
               Variable.withString(known.vendor),
               Variable.withString(known.deviceType),
@@ -652,7 +652,7 @@ class AppDatabase extends GeneratedDatabase {
   Future<List<StoredPortResult>> getPortResults(String scanId) async {
     final List<QueryRow> rows = await _select(
       'SELECT * FROM port_results WHERE scan_id = ? ORDER BY port',
-      <Variable<dynamic>>[Variable.withString(scanId)],
+      <Variable<Object>>[Variable.withString(scanId)],
     );
     return rows.map((QueryRow row) => StoredPortResult.fromRow(row.data)).toList();
   }
@@ -661,7 +661,7 @@ class AppDatabase extends GeneratedDatabase {
       _transaction<void>(() async {
     await _execute(
       'DELETE FROM check_results WHERE scan_id = ?',
-      <Variable<dynamic>>[Variable.withString(scanId)],
+      <Variable<Object>>[Variable.withString(scanId)],
     );
     final int now = DateTime.now().millisecondsSinceEpoch;
     for (final AuditCheckModel check in checks) {
@@ -669,7 +669,7 @@ class AppDatabase extends GeneratedDatabase {
         '''INSERT INTO check_results
           (scan_id, category, check_id, status, severity, details_json, created_at)
           VALUES (?, ?, ?, ?, ?, ?, ?)''',
-        <Variable<dynamic>>[
+        <Variable<Object>>[
           Variable.withString(scanId),
           Variable.withString(category),
           Variable.withString(check.id),
@@ -685,7 +685,7 @@ class AppDatabase extends GeneratedDatabase {
   Future<List<StoredCheck>> getChecks(String scanId) async {
     final List<QueryRow> rows = await _select(
       'SELECT * FROM check_results WHERE scan_id = ? ORDER BY id',
-      <Variable<dynamic>>[Variable.withString(scanId)],
+      <Variable<Object>>[Variable.withString(scanId)],
     );
     return rows.map((QueryRow row) => StoredCheck.fromRow(row.data)).toList();
   }
@@ -703,7 +703,7 @@ class AppDatabase extends GeneratedDatabase {
             AND s2.summary NOT LIKE '%"error":%'
           GROUP BY c2.check_id
         ) ORDER BY c.check_id''',
-      <Variable<dynamic>>[Variable.withString(networkKey), Variable.withString(networkKey)],
+      <Variable<Object>>[Variable.withString(networkKey), Variable.withString(networkKey)],
     );
     return rows.map((QueryRow row) => StoredCheck.fromRow(row.data)).toList();
   }
@@ -766,7 +766,7 @@ class AppDatabase extends GeneratedDatabase {
     await _execute(
       '''INSERT INTO alerts (created_at, network_key, device_ip, title_key, body, is_read)
         VALUES (?, ?, NULLIF(?, ''), ?, ?, 0)''',
-      <Variable<dynamic>>[
+      <Variable<Object>>[
         Variable.withInt(DateTime.now().millisecondsSinceEpoch),
         Variable.withString(networkKey),
         Variable.withString(deviceIp ?? ''),
@@ -779,7 +779,7 @@ class AppDatabase extends GeneratedDatabase {
   Future<List<AlertRecord>> getAlerts({int limit = 100}) async {
     final List<QueryRow> rows = await _select(
       'SELECT * FROM alerts ORDER BY created_at DESC LIMIT ?',
-      <Variable<dynamic>>[Variable.withInt(limit.clamp(1, 500).toInt())],
+      <Variable<Object>>[Variable.withInt(limit.clamp(1, 500).toInt())],
     );
     return rows.map((QueryRow row) => AlertRecord.fromRow(row.data)).toList();
   }
@@ -798,12 +798,12 @@ class AppDatabase extends GeneratedDatabase {
         if (batchId.isNotEmpty) {
           final List<QueryRow> existing = await _select(
             'SELECT batch_id FROM blocked_batches WHERE batch_id = ?',
-            <Variable<dynamic>>[Variable.withString(batchId)],
+            <Variable<Object>>[Variable.withString(batchId)],
           );
           if (existing.isNotEmpty) return;
           await _execute(
             'INSERT INTO blocked_batches (batch_id, created_at) VALUES (?, ?)',
-            <Variable<dynamic>>[Variable.withString(batchId), Variable.withInt(DateTime.now().millisecondsSinceEpoch)],
+            <Variable<Object>>[Variable.withString(batchId), Variable.withInt(DateTime.now().millisecondsSinceEpoch)],
           );
         }
         for (final Map<String, dynamic> entry in entries) {
@@ -811,7 +811,7 @@ class AppDatabase extends GeneratedDatabase {
           if (domain.isEmpty) continue;
           await _execute(
             'INSERT INTO blocked_domains (domain, blocked_at, hit_count) VALUES (?, ?, ?)',
-            <Variable<dynamic>>[
+            <Variable<Object>>[
               Variable.withString(domain),
               Variable.withInt(timestamp),
               Variable.withInt(asInt(entry['count'], 1).clamp(1, 1000000).toInt()),
@@ -831,7 +831,7 @@ class AppDatabase extends GeneratedDatabase {
   Future<List<BlockedDomainRecord>> getBlockedDomains({int limit = 200}) async {
     final List<QueryRow> rows = await _select(
       'SELECT * FROM blocked_domains ORDER BY id DESC LIMIT ?',
-      <Variable<dynamic>>[Variable.withInt(limit.clamp(1, 1000).toInt())],
+      <Variable<Object>>[Variable.withInt(limit.clamp(1, 1000).toInt())],
     );
     return rows.map((QueryRow row) => BlockedDomainRecord.fromRow(row.data)).toList();
   }
@@ -843,7 +843,7 @@ class AppDatabase extends GeneratedDatabase {
   Future<List<FilterRule>> getFilterRules(String type) async {
     final List<QueryRow> rows = await _select(
       'SELECT * FROM filter_rules WHERE rule_type = ? ORDER BY domain',
-      <Variable<dynamic>>[Variable.withString(type)],
+      <Variable<Object>>[Variable.withString(type)],
     );
     return rows.map((QueryRow row) => FilterRule.fromRow(row.data)).toList();
   }
@@ -851,7 +851,7 @@ class AppDatabase extends GeneratedDatabase {
   Future<void> putFilterRule(String domain, String type) async {
     await _execute(
       'INSERT OR REPLACE INTO filter_rules (domain, rule_type, created_at) VALUES (?, ?, ?)',
-      <Variable<dynamic>>[
+      <Variable<Object>>[
         Variable.withString(domain),
         Variable.withString(type),
         Variable.withInt(DateTime.now().millisecondsSinceEpoch),
@@ -860,13 +860,13 @@ class AppDatabase extends GeneratedDatabase {
   }
 
   Future<void> deleteFilterRule(String domain) async {
-    await _execute('DELETE FROM filter_rules WHERE domain = ?', <Variable<dynamic>>[Variable.withString(domain)]);
+    await _execute('DELETE FROM filter_rules WHERE domain = ?', <Variable<Object>>[Variable.withString(domain)]);
   }
 
   Future<CachedCve?> getCachedCve(String key, {Duration maxAge = const Duration(days: 7)}) async {
     final List<QueryRow> rows = await _select(
       'SELECT * FROM cve_cache WHERE cache_key = ?',
-      <Variable<dynamic>>[Variable.withString(key)],
+      <Variable<Object>>[Variable.withString(key)],
     );
     if (rows.isEmpty) return null;
     final Map<String, dynamic> row = rows.first.data;
@@ -890,7 +890,7 @@ class AppDatabase extends GeneratedDatabase {
     await _execute(
       '''INSERT OR REPLACE INTO cve_cache
         (cache_key, service, version, response_json, fetched_at) VALUES (?, ?, ?, ?, ?)''',
-      <Variable<dynamic>>[
+      <Variable<Object>>[
         Variable.withString(key),
         Variable.withString(service),
         Variable.withString(version),
@@ -904,7 +904,7 @@ class AppDatabase extends GeneratedDatabase {
       _transaction<void>(() async {
     await _execute(
       'DELETE FROM blocklist_entries WHERE source = ?',
-      <Variable<dynamic>>[Variable.withString(source)],
+      <Variable<Object>>[Variable.withString(source)],
     );
     final List<String> list = domains.toList();
     const int chunkSize = 150;
@@ -912,7 +912,7 @@ class AppDatabase extends GeneratedDatabase {
     for (int start = 0; start < list.length; start += chunkSize) {
       final List<String> chunk = list.sublist(start, (start + chunkSize).clamp(0, list.length).toInt());
       final String placeholders = List<String>.filled(chunk.length, '(?, ?, ?)').join(',');
-      final List<Variable<dynamic>> variables = <Variable<dynamic>>[];
+      final List<Variable<Object>> variables = <Variable<Object>>[];
       for (final String domain in chunk) {
         variables
           ..add(Variable.withString(domain))
@@ -942,7 +942,7 @@ class AppDatabase extends GeneratedDatabase {
     await _execute(
       '''INSERT OR REPLACE INTO blocklist_meta
         (url, enabled, updated_at, domain_count, last_error) VALUES (?, ?, ?, ?, NULLIF(?, ''))''',
-      <Variable<dynamic>>[
+      <Variable<Object>>[
         Variable.withString(url),
         Variable.withInt(enabled ? 1 : 0),
         Variable.withInt(updatedAt),
@@ -953,8 +953,8 @@ class AppDatabase extends GeneratedDatabase {
   }
 
   Future<void> removeBlocklistSource(String url) => _transaction<void>(() async {
-        await _execute('DELETE FROM blocklist_entries WHERE source = ?', <Variable<dynamic>>[Variable.withString(url)]);
-        await _execute('DELETE FROM blocklist_meta WHERE url = ?', <Variable<dynamic>>[Variable.withString(url)]);
+        await _execute('DELETE FROM blocklist_entries WHERE source = ?', <Variable<Object>>[Variable.withString(url)]);
+        await _execute('DELETE FROM blocklist_meta WHERE url = ?', <Variable<Object>>[Variable.withString(url)]);
       });
 
   Future<List<BlocklistMeta>> getBlocklistMeta() async {
