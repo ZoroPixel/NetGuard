@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -88,8 +89,14 @@ class PortScanController extends StateNotifier<PortScanState> {
   PortScanState? _previousState;
   int _startedAt = 0;
 
-  void clear() {
-    if (!state.running) state = const PortScanState();
+  void clear({String? target}) {
+    if (!state.running) state = PortScanState(target: target);
+  }
+
+  void _logFailure(String stage, Object error, [StackTrace? stackTrace]) {
+    if (!kDebugMode) return;
+    debugPrint('NetGuard port scan $stage: $error');
+    if (stackTrace != null) debugPrint(stackTrace.toString());
   }
 
   Future<void> start({
@@ -159,7 +166,8 @@ class PortScanController extends StateNotifier<PortScanState> {
         startPort: startPort,
         endPort: endPort,
       );
-    } catch (error) {
+    } catch (error, stackTrace) {
+      _logFailure('start failed', error, stackTrace);
       final AppPlatformError details = describePlatformError(error);
       await db.finishScan(id, <String, dynamic>{'error': details.code ?? 'START_FAILED'});
       final PortScanState? previous = _previousState;
@@ -183,6 +191,7 @@ class PortScanController extends StateNotifier<PortScanState> {
   void _enqueue(Map<String, dynamic> event) {
     if (event['kind'] != 'ports' || event['scanId'] != state.scanId) return;
     _chain = _chain.then((_) => _handle(event)).catchError((Object error, StackTrace stack) {
+      _logFailure('event/persistence failed', error, stack);
       final AppPlatformError details = describePlatformError(error);
       state = state.copyWith(running: false, errorCode: details.code, errorMessage: details.message);
     });
@@ -225,6 +234,7 @@ class PortScanController extends StateNotifier<PortScanState> {
         );
       case 'error':
         final String? code = event['code'] as String?;
+        _logFailure('native scan failed [${code ?? 'SCAN_FAILED'}]', event['message'] ?? 'No native error message');
         await _persist(<String, dynamic>{'error': code ?? 'SCAN_FAILED', 'found': state.results.length});
         final PortScanState? previous = state.results.isEmpty ? _previousState : null;
         state = state.copyWith(

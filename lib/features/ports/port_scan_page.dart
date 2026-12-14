@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -30,10 +31,19 @@ class _PortScannerPageState extends ConsumerState<PortScannerPage> {
     final PortScanState scan = ref.read(portScanControllerProvider);
     final String? gateway = ref.read(currentNetworkProvider).asData?.value?.gatewayIp;
     _targetController = TextEditingController(
-      text: widget.initialTarget ?? (scan.running ? scan.target : null) ?? gateway ?? '',
+      text: scan.running
+          ? scan.target ?? widget.initialTarget ?? gateway ?? ''
+          : widget.initialTarget ?? gateway ?? '',
     );
     if (!scan.running && widget.initialTarget != null && scan.target != widget.initialTarget) {
-      ref.read(portScanControllerProvider.notifier).clear();
+      // Never notify other provider listeners (including the mounted Settings tab) during build.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final PortScanController controller = ref.read(portScanControllerProvider.notifier);
+        if (!controller.state.running && controller.state.target != widget.initialTarget) {
+          controller.clear(target: widget.initialTarget);
+        }
+      });
     }
     _mode = scan.running ? scan.mode : 'quick';
   }
@@ -48,10 +58,17 @@ class _PortScannerPageState extends ConsumerState<PortScannerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final PortScanState state = ref.watch(portScanControllerProvider);
+    final PortScanState storedState = ref.watch(portScanControllerProvider);
+    // Do not flash another device's results or error during the post-frame target reset.
+    final bool targetResetPending = widget.initialTarget != null &&
+        !storedState.running &&
+        storedState.target != widget.initialTarget;
+    final PortScanState state = targetResetPending
+        ? PortScanState(target: widget.initialTarget)
+        : storedState;
     final PortScanController controller = ref.read(portScanControllerProvider.notifier);
     ref.listen<PortScanState>(portScanControllerProvider, (PortScanState? previous, PortScanState next) {
-      if (previous != null && next.completionToken != previous.completionToken && next.errorCode == null) {
+      if (previous != null && next.completionToken > previous.completionToken && next.errorCode == null) {
         showAppSnackBar(context, context.tr(next.cancelled ? 'scanCancelled' : 'scanSaved'));
       }
     });
@@ -155,8 +172,22 @@ class _PortScannerPageState extends ConsumerState<PortScannerPage> {
                       color: Theme.of(context).colorScheme.errorContainer,
                       child: Padding(
                         padding: const EdgeInsets.all(14),
-                        child: Text(
-                          context.errorText(state.errorCode),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(context.errorText(state.errorCode)),
+                            if (kDebugMode && state.errorMessage?.trim().isNotEmpty == true) ...<Widget>[
+                              const SizedBox(height: 8),
+                              SelectableText(
+                                <String>[
+                                  if (state.errorCode != null) state.errorCode!,
+                                  state.errorMessage!,
+                                ].join('\n'),
+                                textDirection: TextDirection.ltr,
+                                style: const TextStyle(fontFamily: 'monospace', fontSize: 12, height: 1.35),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ),
